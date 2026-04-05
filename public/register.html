@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Parking Register</title>
+
+<style>
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Segoe UI',sans-serif;
+}
+
+body{
+    height:100vh;
+    display:flex;
+    justify-content:center;
+    align-items:center;
+    background: linear-gradient(135deg,#0f2027,#203a43,#2c5364);
+}
+
+/* CARD */
+.container{
+    width:420px;
+    padding:30px;
+    border-radius:20px;
+    background: rgba(255,255,255,0.08);
+    backdrop-filter: blur(15px);
+    box-shadow:0 10px 50px rgba(0,0,0,0.6);
+    color:white;
+    animation: fadeIn 1s ease;
+}
+
+@keyframes fadeIn{
+    from{opacity:0; transform:translateY(20px);}
+    to{opacity:1; transform:translateY(0);}
+}
+
+/* TITLE */
+.container h2{
+    text-align:center;
+    margin-bottom:20px;
+}
+
+/* FLOATING INPUT */
+.input-box{
+    position:relative;
+    margin:18px 0;
+}
+
+.input-box input,
+.input-box select{
+    width:100%;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    outline:none;
+    background:rgba(255,255,255,0.1);
+    color:white;
+}
+
+/* LABEL */
+.input-box label{
+    position:absolute;
+    top:12px;
+    left:12px;
+    font-size:14px;
+    color:#ccc;
+    pointer-events:none;
+    transition:0.3s;
+}
+
+/* FLOAT EFFECT */
+.input-box input:focus + label,
+.input-box input:not(:placeholder-shown) + label{
+    top:-8px;
+    left:10px;
+    font-size:11px;
+    color:#00c6ff;
+    background:#0f2027;
+    padding:2px 5px;
+    border-radius:5px;
+}
+
+/* PASSWORD TOGGLE */
+.show{
+    font-size:12px;
+    cursor:pointer;
+    color:#00c6ff;
+    margin-top:5px;
+}
+
+/* STRENGTH BAR */
+.strength{
+    height:6px;
+    border-radius:5px;
+    margin-top:5px;
+    background:#333;
+    overflow:hidden;
+}
+
+.strength div{
+    height:100%;
+    width:0%;
+    transition:0.3s;
+}
+
+/* BUTTON */
+button{
+    width:100%;
+    margin-top:20px;
+    padding:12px;
+    border:none;
+    border-radius:10px;
+    background: linear-gradient(to right,#00c6ff,#0072ff);
+    color:white;
+    font-size:16px;
+    cursor:pointer;
+    transition:0.3s;
+}
+
+button:hover{
+    transform:scale(1.05);
+}
+
+/* LINKS */
+.links{
+    text-align:center;
+    margin-top:15px;
+}
+
+.links a{
+    color:#00c6ff;
+    text-decoration:none;
+}
+
+/* RESPONSIVE */
+@media(max-width:500px){
+    .container{
+        width:90%;
+    }
+}
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <h2>🚗 Create Account</h2>
+
+    <form onsubmit="register(event)">
+
+        <div class="input-box">
+            <input type="text" id="name" required placeholder=" ">
+            <label>Full Name</label>
+        </div>
+
+        <div class="input-box">
+            <input type="email" id="email" required placeholder=" ">
+            <label>Email</label>
+        </div>
+
+        <div class="input-box">
+            <input type="text" id="user" required placeholder=" ">
+            <label>Username</label>
+        </div>
+
+        <div class="input-box">
+            <input type="password" id="pass" required placeholder=" " oninput="checkStrength()">
+            <label>Password</label>
+            <div class="show" onclick="togglePass('pass')">👁 Show</div>
+            <div class="strength"><div id="bar"></div></div>
+        </div>
+
+        <div class="input-box">
+            <input type="password" id="cpass" required placeholder=" ">
+            <label>Confirm Password</label>
+            <div class="show" onclick="togglePass('cpass')">👁 Show</div>
+        </div>
+
+        <div class="input-box">
+            <select id="role">
+                <option>User</option>
+                <option>Admin</option>
+            </select>
+        </div>
+
+        <button type="submit">Register</button>
+
+    </form>
+
+    <div class="links">
+        <a href="login.html">← Back to Login</a>
+    </div>
+
+</div>
+
+<script>
+// SHOW PASSWORD
+function togglePass(id){
+    let p=document.getElementById(id);
+    p.type = (p.type==="password") ? "text":"password";
+}
+
+// PASSWORD STRENGTH
+function checkStrength(){
+    let p=document.getElementById("pass").value;
+    let bar=document.getElementById("bar");
+
+    let strength=0;
+
+    if(p.length>5) strength++;
+    if(p.match(/[A-Z]/)) strength++;
+    if(p.match(/[0-9]/)) strength++;
+    if(p.match(/[^A-Za-z0-9]/)) strength++;
+
+    let width = strength*25;
+    bar.style.width = width+"%";
+
+    if(width<=25) bar.style.background="red";
+    else if(width<=50) bar.style.background="orange";
+    else if(width<=75) bar.style.background="yellow";
+    else bar.style.background="lime";
+}
+
+// REGISTER
+async function register(e){
+    e.preventDefault();
+
+    let u=document.getElementById("user").value;
+    let em=document.getElementById("email").value;
+    let p=document.getElementById("pass").value;
+    let cp=document.getElementById("cpass").value;
+
+    if(p !== cp){
+        alert("Passwords do not match ❌");
+        return;
+    }
+
+    try {
+        const res = await fetch("/api/auth/register", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ username: u, email: em, password: p })
+        });
+        const data = await res.json();
+        if(res.ok) {
+            alert("Registration Successful ✅");
+            window.location.href="login.html";
+        } else {
+            alert("Error: " + data.message);
+        }
+    } catch(err) {
+        alert("Server error. Ensure backend is running!");
+    }
+}
+</script>
+
+</body>
+</html>

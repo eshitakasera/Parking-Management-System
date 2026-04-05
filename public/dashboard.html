@@ -1,0 +1,356 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkEase Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+body{display:flex;}
+
+.sidebar{
+    width:250px;height:100vh;
+    background: var(--glass-bg);
+    backdrop-filter: blur(12px);
+    border-right: 1px solid var(--glass-border);
+    padding:20px;
+    box-shadow: var(--glass-shadow);
+}
+.sidebar h2{color:#38bdf8;margin-bottom:20px;}
+.sidebar a{
+    display:block;color:#cbd5f5;padding:10px;margin:6px 0;
+    text-decoration:none;border-radius:8px;transition:0.3s;
+}
+.sidebar a:hover{background:#38bdf8;color:black;transform:translateX(5px);}
+.sidebar .active{background:#38bdf8;color:black;}
+.sidebar hr{border:0.5px solid #334155;margin:10px 0;}
+
+.main{flex:1;padding:20px;}
+
+.topbar{display:flex;justify-content:space-between;align-items:center;}
+
+.cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:15px;}
+.card{padding:15px;text-align:center;}
+
+.slots{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:10px;}
+.slot{padding:15px;text-align:center;border-radius:8px;cursor:pointer;}
+.available{background:green;}
+.booked{background:red;}
+
+
+
+#chatBtn{
+    position:fixed;bottom:20px;right:20px;
+    background:#38bdf8;padding:15px;border-radius:50%;cursor:pointer;
+}
+#chatBox{
+    position:fixed;bottom:80px;right:20px;width:300px;height:400px;
+    background:#1e293b;display:none;flex-direction:column;
+}
+#chatMessages{flex:1;overflow:auto;padding:10px;}
+#chatInput{padding:10px;border:none;}
+
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+
+<body class='with-sidebar'>
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+
+<!-- MAIN -->
+<div class="main">
+
+<div class="topbar" style="display:flex; justify-content:space-between; align-items:center;">
+    <div style="display:flex; align-items:center; gap: 15px;">
+        <img id="dashProfilePic" src="assets/images/user.png" style="width:50px; height:50px; border-radius:50%; object-fit:cover; border:2px solid #38bdf8; display:none;">
+        <h2 id="dashWelcomeName">Welcome, User 👋</h2>
+    </div>
+    <span id="clock"></span>
+</div>
+
+<input id="search" placeholder="Search Slot..." style="margin-top:10px;padding:8px;">
+<select onchange="filterSlots(this.value)">
+<option value="all">All</option>
+<option value="available">Available</option>
+<option value="booked">Booked</option>
+</select>
+
+<select onchange="changeLevel(this.value)">
+<option>Level 1</option>
+<option>Level 2</option>
+</select>
+
+<!-- CARDS -->
+<div class="cards animate-in">
+<div class="card glass-card"><h3>24</h3><p>Total</p></div>
+<div class="card glass-card"><h3 id="available">0</h3><p>Available</p></div>
+<div class="card glass-card"><h3 id="booked">0</h3><p>Booked</p></div>
+<div class="card glass-card"><h3>₹2500</h3><p>Revenue</p></div>
+</div>
+
+<h3>Parking Slots</h3>
+<p style="color: #38bdf8; font-size: 0.9em; margin-bottom: 15px;">Note: Slots S7, S14, and S21 are reserved for EV+Charging.</p>
+<div class="slots" id="slots"></div>
+
+<!-- PAYMENT -->
+<h3>Payment</h3>
+<select id="paymentMethod">
+<option>UPI</option>
+<option>Card</option>
+</select>
+<button onclick="goPayment()">Pay</button>
+
+
+
+<!-- NEW ADVANCED DASHBOARD WIDGETS -->
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 15px; margin-top: 30px; margin-bottom: 30px;">
+    <!-- 1. FIND MY CAR -->
+    <div class="card glass-card" style="text-align: left;">
+        <h3 style="color: #38bdf8;">📍 Find My Car Tracker</h3>
+        <p style="font-size: 0.9em; color: #cbd5e1; margin-bottom: 10px;">Save your visual footprint so you don't lose your car.</p>
+        <input type="text" id="carLocationInput" placeholder="e.g. Level 2, Blue Pillar 4" style="width: 100%; padding: 10px; border-radius: 8px; border: 1px solid #334155; outline: none; margin-bottom: 10px; background: #0f172a; color: white;">
+        <button onclick="saveCarLocation()" style="background: #16a34a; padding: 10px 15px; border-radius: 8px; border: none; color: white; cursor: pointer; font-weight: bold; width: 100%;">💾 Pin Location Data</button>
+        <p id="savedCarDisplay" style="margin-top: 15px; font-weight: bold; color: #facc15;"></p>
+    </div>
+
+    <!-- 2. DIGITAL QR PASS -->
+    <div class="card glass-card" style="text-align: center;">
+        <h3 style="color: #38bdf8;">🎫 Digital Access Pass</h3>
+        <p style="font-size: 0.9em; color: #cbd5e1; margin-bottom: 15px;">Scan directly at the physical exit terminal.</p>
+        <img id="qrPassImg" src="" alt="QR Access Code" style="border-radius: 10px; border: 4px solid #1e293b; width: 120px; height: 120px;">
+        <p style="margin-top: 10px; font-weight:bold; letter-spacing: 1px; color:#cbd5e1;" id="qrCodeText">SESSION: -</p>
+    </div>
+
+    <!-- 3. LIVE EV CHARGING MONITOR -->
+    <div class="card glass-card" id="evCard" style="text-align: left; opacity: 0.5;">
+        <h3 style="color: #38bdf8;">⚡ EV Charging Monitor</h3>
+        <p style="font-size: 0.9em; color: #cbd5e1; margin-bottom: 10px;">Exclusive to Electric Vehicle spots (S7, S14, S21) offering Parking + Charging.</p>
+        <div style="width: 100%; height: 28px; background: #0f172a; border-radius: 14px; margin-top: 15px; overflow: hidden; position: relative;">
+            <div id="evBatteryFill" style="height: 100%; width: 0%; background: #22c55e; transition: width 1s ease-in-out;"></div>
+            <span id="evBatteryText" style="position: absolute; width: 100%; text-align: center; top: 5px; font-weight: bold; font-size:14px; text-shadow: 1px 1px 2px black;">Disconnected</span>
+        </div>
+        <p style="margin-top: 10px; font-size: 0.85em; text-align:center;">Estimated time till 100%: <strong id="evTimeLeft" style="color:#facc15;">--</strong></p>
+    </div>
+</div>
+
+
+
+</div>
+
+<!-- SOUND -->
+<audio id="sound" src="https://www.soundjay.com/buttons/sounds/button-3.mp3"></audio>
+
+<!-- CHATBOT -->
+<div id="chatBtn" onclick="toggleChat()">💬</div>
+
+<div id="chatBox">
+<div style="background:#38bdf8;padding:10px;">ChatBot</div>
+<div id="chatMessages"></div>
+<input id="chatInput" placeholder="Type..." onkeypress="sendMsg(event)">
+</div>
+
+<script>
+
+/* CLOCK */
+setInterval(()=>{clock.innerText=new Date().toLocaleTimeString();},1000);
+
+/* THEME */
+function toggleTheme(){document.body.classList.toggle("light");}
+
+/* SLOTS */
+async function fetchSlots() {
+    try {
+        const res = await fetch("/api/slots");
+        const data = await res.json();
+        
+        slots.innerHTML = "";
+        data.forEach(slot => {
+            let d=document.createElement("div");
+            d.className="slot " + slot.status;
+            // Add custom class for VIP/EV if wanted
+            if (slot.type === "VIP") d.classList.add("vip");
+            if (slot.type === "EV") d.classList.add("ev");
+
+            d.innerText=slot.slotNumber;
+
+            d.onclick=function(){
+                if(slot.status === "available"){
+                    if(confirm("Go to booking page for " + d.innerText + "?")){
+                        window.location.href="booking.html?slot=" + d.innerText;
+                    }
+                } else {
+                    alert("Slot is occupied!");
+                }
+            }
+            slots.appendChild(d);
+        });
+        update();
+    } catch(e) {
+        console.error("Failed to fetch slots", e);
+    }
+}
+fetchSlots();
+
+/* COUNT */
+function update(){
+available.innerText=document.querySelectorAll(".available").length;
+booked.innerText=document.querySelectorAll(".booked").length;
+}
+update();
+
+/* SEARCH */
+search.onkeyup=function(){
+let v=this.value.toLowerCase();
+document.querySelectorAll(".slot").forEach(s=>{
+s.style.display=s.innerText.toLowerCase().includes(v)?"block":"none";
+});
+}
+
+/* FILTER */
+function filterSlots(t){
+document.querySelectorAll(".slot").forEach(s=>{
+s.style.display=(t==="all"||s.classList.contains(t))?"block":"none";
+});
+}
+
+/* LEVEL */
+function changeLevel(l){addActivity("Switched "+l);}
+
+/* PAYMENT */
+function goPayment(){
+window.location.href="payment.html";
+}
+
+
+/* ------------------------------------- */
+/*  NEW EXCLUSIVE DASHBOARD FEATURES     */
+/* ------------------------------------- */
+
+// 1. Find My Car Tools
+function loadSavedCar() {
+    let saved = localStorage.getItem("parkease_car_loc");
+    if(saved) {
+        document.getElementById("savedCarDisplay").innerText = "🚗 Pinned at: " + saved;
+        document.getElementById("carLocationInput").value = saved;
+    }
+}
+function saveCarLocation() {
+    let loc = document.getElementById("carLocationInput").value.trim();
+    if (loc === "") {
+        localStorage.removeItem("parkease_car_loc");
+        document.getElementById("savedCarDisplay").innerText = "Memory wiped.";
+    } else {
+        localStorage.setItem("parkease_car_loc", loc);
+        document.getElementById("savedCarDisplay").innerText = "🚗 Pinned at: " + loc;
+    }
+}
+loadSavedCar();
+
+// 2. Dynamic Digital QR Ticketing
+function generateQRPass() {
+    // Generate a secure pseudo-random hash simulating a localized session IoT tracking key
+    let trackingId = "PK-" + Math.floor(Math.random() * 1000000); 
+    // Uses qrserver API for fast generation
+    document.getElementById("qrPassImg").src = `https://api.qrserver.com/v1/create-qr-code/?size=150x150&data=${trackingId}&bgcolor=0f172a&color=38bdf8`;
+    document.getElementById("qrCodeText").innerText = `SESSION: ${trackingId}`;
+}
+generateQRPass();
+
+// 3. EV Charging Background Simulator
+let evBattery = 0;
+let evTimer = null;
+function checkEVStatus() {
+    // Simulating checking if user currently has an EV slot
+    let activeSlot = localStorage.getItem("booking_slot") || "";
+    
+    // In our logic (parking.html), slots generated with index % 7 === 0 are EV. (S7, S14, S21)
+    const isEVSlot = (activeSlot !== "") && ((activeSlot === "S7") || (activeSlot === "S14") || (activeSlot === "S21"));
+
+    if(isEVSlot) {
+        document.getElementById("evCard").style.opacity = "1";
+        evBattery = Math.floor(Math.random() * 50) + 10; // Start randomized between 10-60%
+        
+        evTimer = setInterval(() => {
+            if(evBattery < 100) evBattery += 1;
+            document.getElementById("evBatteryFill").style.width = evBattery + "%";
+            document.getElementById("evBatteryText").innerText = evBattery + "%";
+            // 2 simulated mins per 1% charge
+            document.getElementById("evTimeLeft").innerText = Math.floor((100 - evBattery) * 2) + " mins";
+            
+            if(evBattery >= 100) {
+                document.getElementById("evBatteryFill").style.background = "#38bdf8";
+                document.getElementById("evBatteryText").innerText = "Fully Charged";
+                document.getElementById("evTimeLeft").innerText = "Ready to go!";
+                clearInterval(evTimer);
+            }
+        }, 4000); // Ticks every 4 seconds
+    } else {
+        document.getElementById("evCard").style.opacity = "0.5";
+        document.getElementById("evBatteryFill").style.width = "0%";
+        document.getElementById("evBatteryText").innerText = "No designated EV active";
+        document.getElementById("evTimeLeft").innerText = "--";
+    }
+}
+checkEVStatus();
+
+
+
+
+/* CHATBOT */
+function toggleChat(){
+chatBox.style.display=chatBox.style.display==="flex"?"none":"flex";
+}
+
+function sendMsg(e){
+if(e.key==="Enter"){
+let m=chatInput.value;
+chatMessages.innerHTML+="<div>You: "+m+"</div>";
+chatInput.value="";
+setTimeout(()=>chatMessages.innerHTML+="<div>Bot: Parking available 👍</div>",500);
+}
+}
+
+/* BOOTSTRAP PROFILE FROM LOCALSTORAGE */
+window.addEventListener("DOMContentLoaded", () => {
+    let savedName = localStorage.getItem("parkease_user_name");
+    let savedPic = localStorage.getItem("parkease_profile_pic");
+    
+    if (savedName) document.getElementById("dashWelcomeName").innerText = "Welcome, " + savedName + " 👋";
+    
+    if (savedPic) {
+        let picElem = document.getElementById("dashProfilePic");
+        picElem.src = savedPic;
+        picElem.style.display = "block"; // Only show if they actually have one mapped
+    }
+});
+
+</script>
+
+</body>
+</html>

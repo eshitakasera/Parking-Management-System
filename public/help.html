@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Parking Help</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+* {margin:0; padding:0; box-sizing:border-box; font-family:'Inter', sans-serif;}
+body {background: linear-gradient(135deg, #0f172a, #1e293b); color:white; min-height:100vh; display:flex; flex-direction:column;}
+header {display:flex; justify-content:space-between; align-items:center; padding:15px 20px; background:#111827;}
+header h1 {font-size:1.8em; color:#38bdf8;}
+header nav a {color:#38bdf8; margin-left:15px; text-decoration:none; font-weight:600;}
+.container {flex:1; display:flex; flex-direction:column; align-items:center; padding:20px;}
+.chat-box {width:100%; max-width:600px; background:rgba(30,41,59,0.9); padding:15px; border-radius:15px; display:flex; flex-direction:column; gap:10px; height:500px; overflow-y:auto; position:relative;}
+.user-msg {align-self:flex-end; background:#3b82f6; color:white; padding:8px 12px; border-radius:12px 12px 0 12px; max-width:80%; word-wrap:break-word;}
+.bot-msg {align-self:flex-start; background:#16a34a; color:white; padding:8px 12px; border-radius:12px 12px 12px 0; max-width:80%; word-wrap:break-word;}
+.typing {align-self:flex-start; font-style:italic; color:#cbd5e1;}
+.input-area {display:flex; width:100%; max-width:600px; margin-top:10px;}
+input#userInput {flex:1; padding:10px; border-radius:12px; border:none; outline:none; font-size:1em;}
+button {padding:10px 15px; margin-left:5px; border:none; border-radius:12px; background:#38bdf8; color:#000; cursor:pointer; font-weight:600;}
+button:hover {background:#0ea5e9; color:white;}
+.faq-section {width:100%; max-width:600px; margin-top:30px;}
+.faq {background:#1e293b; margin:8px 0; border-radius:12px; overflow:hidden; cursor:pointer;}
+.faq h3 {padding:12px 15px; color:#38bdf8;}
+.faq p {padding:10px 15px; display:none; color:#cbd5e1;}
+.faq.active p {display:block;}
+footer {text-align:center; padding:15px; background:#111827;}
+.dark-mode {background:#111827; color:white;}
+.light-mode {background:#e2e8f0; color:black;}
+.toggle-btn {cursor:pointer; padding:8px 12px; background:#38bdf8; color:#000; border-radius:8px; font-weight:600;}
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+<body class='with-sidebar'>
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+
+<header>
+  <h1>📌 Smart Parking Help</h1>
+  <nav>
+    <a href="dashboard.html">Home</a>
+    <a href="settings.html">Settings</a>
+    <a href="payment.html">Payment</a>
+    <a href="help.html">Help</a>
+    <span class="toggle-btn" onclick="toggleTheme()">Toggle Dark/Light</span>
+  </nav>
+</header>
+
+<div class="container">
+  <p style="color: #94a3b8; margin-bottom: 15px; font-size: 0.9em; text-align: center; max-width: 600px;">
+    <strong>ℹ️ Note:</strong> This is a dedicated <em>Rule-Based Support Assistant</em>. It is exclusively programmed to assist you with inquiries regarding <strong>Bookings, Payments, Locations, and App Settings.</strong>
+  </p>
+  <div class="chat-box" id="chatBox">
+    <div class="bot-msg">Hello! I am your Smart Parking Assistant 🤖. I can help you with Bookings, Payments, Locations, or Settings. How can I assist you today?</div>
+  </div>
+  <div class="input-area">
+    <input type="text" id="userInput" placeholder="Type your question...">
+    <button onclick="sendMessage()">Send</button>
+    <button onclick="voiceInput()">🎤</button>
+    <button onclick="downloadChat()">💾 Download Chat</button>
+  </div>
+
+  <div class="faq-section">
+    <div class="faq" onclick="toggleFAQ(this)">
+      <h3>How do I book a slot?</h3>
+      <p>Go to the dashboard, select an available slot, enter vehicle details, hours, and confirm booking.</p>
+    </div>
+    <div class="faq" onclick="toggleFAQ(this)">
+      <h3>Can I cancel my booking?</h3>
+      <p>Yes! Click on a booked slot and choose "End Parking" to free the slot.</p>
+    </div>
+    <div class="faq" onclick="toggleFAQ(this)">
+      <h3>How do I pay?</h3>
+      <p>Navigate to the payment page. Select your booked slot and proceed to Pay Now. You can also download invoices.</p>
+    </div>
+    <div class="faq" onclick="toggleFAQ(this)">
+      <h3>Does this app support dark mode?</h3>
+      <p>Yes! Use the Toggle Dark/Light button on the top navigation to switch themes instantly.</p>
+    </div>
+  </div>
+</div>
+
+<footer>© 2026 Smart Parking System</footer>
+
+<script>
+// Dark/Light Mode
+function toggleTheme(){
+  document.body.classList.toggle('light-mode');
+  document.body.classList.toggle('dark-mode');
+}
+
+// FAQ toggle
+function toggleFAQ(faq){ faq.classList.toggle('active'); }
+
+// Chatbot
+const chatBox = document.getElementById('chatBox');
+function sendMessage(){
+  const input = document.getElementById('userInput');
+  const text = input.value.trim();
+  if(!text) return;
+  addMessage('user', text);
+  input.value = '';
+  botReply(text);
+}
+
+function addMessage(type, text){
+  const div = document.createElement('div');
+  div.className = type==='user' ? 'user-msg' : 'bot-msg';
+  div.innerText = text;
+  chatBox.appendChild(div);
+  chatBox.scrollTop = chatBox.scrollHeight;
+}
+
+// Bot typing animation
+function botReply(msg){
+  const typing = document.createElement('div');
+  typing.className = 'typing';
+  typing.innerText = 'Bot is typing...';
+  chatBox.appendChild(typing);
+  chatBox.scrollTop = chatBox.scrollHeight;
+
+  setTimeout(()=>{
+    typing.remove();
+    const reply = generateReply(msg);
+    addMessage('bot', reply);
+    speak(reply);
+  },1000 + Math.random()*1000);
+}
+
+// Simple bot logic
+function generateReply(msg){
+  msg = msg.toLowerCase();
+  
+  if(msg.match(/(hi|hello|hey|greetings)/)) return 'Hello there! How can I assist you with ParkEase today?';
+  if(msg.match(/(pay|payment|money|charge|invoice|fee)/)) return 'Go to the Payment Page to complete your payment securely and download your invoice.';
+  if(msg.match(/(book|reserve|slot|park|spot)/)) return 'To book a spot, navigate to the Dashboard or Parking page, select an available green slot, and confirm!';
+  if(msg.match(/(cancel|end|stop|leave)/)) return 'To cancel or leave, click your booked slot in the Dashboard and choose "End Parking".';
+  if(msg.match(/(theme|dark|light|setting)/)) return 'Use the Toggle Dark/Light button on the top navigation to change themes instantly.';
+  if(msg.match(/(location|where|map|near)/)) return getLocationMessage();
+
+  return "I am here to help! Try asking about booking a space, paying your fee, or managing settings.";
+}
+
+// Voice
+function voiceInput(){
+  if(!('webkitSpeechRecognition' in window)) return alert('Voice input not supported');
+  const recognition = new webkitSpeechRecognition();
+  recognition.lang = 'en-US';
+  recognition.start();
+  recognition.onresult = e => {
+    const text = e.results[0][0].transcript;
+    document.getElementById('userInput').value = text;
+    sendMessage();
+  }
+}
+
+// Speech output
+function speak(text){
+  if('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate=1; utter.pitch=1;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+// Location-aware tips
+function getLocationMessage(){
+  if(navigator.geolocation){
+    navigator.geolocation.getCurrentPosition(pos=>{
+      const lat = pos.coords.latitude.toFixed(4);
+      const lon = pos.coords.longitude.toFixed(4);
+      addMessage('bot', `Your current location is Lat:${lat}, Lon:${lon}. Nearby parking suggestions will appear in the dashboard.`);
+    },()=>{
+      return "Location access denied. Cannot show nearby suggestions.";
+    });
+  } else return "Geolocation not supported by your browser.";
+}
+
+// Download chat log
+function downloadChat(){
+  let logs = '';
+  document.querySelectorAll('.chat-box div').forEach(div=>{
+    let type = div.classList.contains('user-msg') ? 'You' : 'Bot';
+    logs += `${type}: ${div.innerText}\n`;
+  });
+  const blob = new Blob([logs],{type:'text/plain'});
+  const link = document.createElement('a');
+  link.href = URL.createObjectURL(blob);
+  link.download = 'chat_log.txt';
+  link.click();
+}
+</script>
+
+
+
+</body>
+
+</html>

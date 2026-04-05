@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Smart Parking - Settings</title>
+<style>
+body { font-family: 'Segoe UI', sans-serif; margin:0; padding:0; background:#0f172a; color:white; }
+.container { max-width:900px; margin:40px auto; padding:20px; background: rgba(30,41,59,0.9); border-radius:20px; box-shadow:0 15px 50px rgba(0,0,0,0.5); }
+h1 { text-align:center; color:#38bdf8; margin-bottom:30px; }
+.tabs { display:flex; gap:10px; justify-content:center; margin-bottom:20px; }
+.tab { padding:10px 20px; cursor:pointer; border-radius:10px; background:#1e293b; transition:0.3s; }
+.tab.active { background:#38bdf8; color:#000; font-weight:bold; }
+.tab-content { display:none; animation:fadeIn 0.5s; }
+.tab-content.active { display:block; }
+input, select { width:100%; padding:12px; margin:10px 0; border-radius:10px; border:none; background:#1e293b; color:white; }
+button { padding:12px 20px; border:none; border-radius:10px; margin:10px 5px 0 0; cursor:pointer; transition:0.3s; }
+button.save { background:#10b981; color:white; }
+button.save:hover { background:#059669; }
+button.cancel { background:#ef4444; color:white; }
+button.cancel:hover { background:#dc2626; }
+.switch { position: relative; display: inline-block; width: 50px; height: 24px; }
+.switch input { opacity:0; width:0; height:0; }
+.slider { position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background:#ccc; transition:.4s; border-radius:24px; }
+.slider:before { position:absolute; content:""; height:18px; width:18px; left:3px; bottom:3px; background:white; transition:.4s; border-radius:50%; }
+input:checked + .slider { background:#38bdf8; }
+input:checked + .slider:before { transform:translateX(26px); }
+@keyframes fadeIn { from {opacity:0;} to {opacity:1;} }
+.color-box { display:flex; gap:10px; margin-top:10px; }
+.color-swatch { width:30px; height:30px; border-radius:50%; cursor:pointer; border:2px solid white; transition:0.3s; }
+.color-swatch:hover { transform:scale(1.1); }
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+<body class='with-sidebar'>
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+<div class="container">
+<h1>⚙️ Smart Parking - Settings</h1>
+
+<div class="tabs">
+<div class="tab active" data-tab="profile">Profile</div>
+<div class="tab" data-tab="theme">Theme</div>
+<div class="tab" data-tab="notifications">Notifications</div>
+<div class="tab" data-tab="parking">Parking</div>
+<div class="tab" data-tab="payment">Payment</div>
+<div class="tab" data-tab="security">Security</div>
+</div>
+
+<div class="tab-content active" id="profile">
+<label>Username</label>
+<input type="text" id="username" placeholder="Enter username">
+<label>Email</label>
+<input type="email" id="email" placeholder="Enter email">
+<label>Password</label>
+<input type="password" id="password" placeholder="Enter password">
+<label class="show-pass" style="cursor:pointer;color:#38bdf8;" onclick="togglePassword()">👁 Show Password</label>
+<button class="save" onclick="saveSettings('profile')">Save Profile</button>
+</div>
+
+
+<div class="tab-content" id="theme">
+<label>Theme Mode</label>
+<label class="switch"><input type="checkbox" id="themeMode"><span class="slider"></span></label>
+<label>Primary Color</label>
+<div class="color-box">
+<div class="color-swatch" style="background:#38bdf8;" onclick="setColor('#38bdf8')"></div>
+<div class="color-swatch" style="background:#0ea5e9;" onclick="setColor('#0ea5e9')"></div>
+<div class="color-swatch" style="background:#facc15;" onclick="setColor('#facc15')"></div>
+<div class="color-swatch" style="background:#16a34a;" onclick="setColor('#16a34a')"></div>
+</div>
+<button class="save" onclick="saveSettings('theme')">Save Theme</button>
+</div>
+
+
+<div class="tab-content" id="notifications">
+<label>Email Notifications</label>
+<label class="switch"><input type="checkbox" id="emailNotif"><span class="slider"></span></label>
+<label>Push Notifications</label>
+<label class="switch"><input type="checkbox" id="pushNotif"><span class="slider"></span></label>
+<label>Talking Alerts</label>
+<label class="switch"><input type="checkbox" id="talkingNotif"><span class="slider"></span></label>
+<button class="save" onclick="saveSettings('notifications')">Save Notifications</button>
+</div>
+
+<div class="tab-content" id="parking">
+<label>Favorite Slot Type</label>
+<select id="favSlot">
+<option>Regular</option>
+<option>VIP</option>
+<option>EV</option>
+</select>
+<label>Auto-Book Slot</label>
+<label class="switch"><input type="checkbox" id="autoBook"><span class="slider"></span></label>
+<button class="save" onclick="saveSettings('parking')">Save Parking Preferences</button>
+</div>
+
+
+<div class="tab-content" id="payment">
+<label>Auto-Pay</label>
+<label class="switch"><input type="checkbox" id="autoPay"><span class="slider"></span></label>
+<label>Preferred Currency</label>
+<select id="currency">
+<option>INR</option>
+<option>USD</option>
+<option>EUR</option>
+</select>
+<button class="save" onclick="saveSettings('payment')">Save Payment Preferences</button>
+</div>
+
+
+<div class="tab-content" id="security">
+<label>Two-Factor Authentication</label>
+<label class="switch"><input type="checkbox" id="twoFA"><span class="slider"></span></label>
+<label>Login Alerts</label>
+<label class="switch"><input type="checkbox" id="loginAlerts"><span class="slider"></span></label>
+<button class="save" onclick="saveSettings('security')">Save Security Settings</button>
+</div>
+</div>
+
+<script>
+
+const tabs=document.querySelectorAll('.tab');
+const contents=document.querySelectorAll('.tab-content');
+tabs.forEach(t=>t.addEventListener('click',()=>{
+    tabs.forEach(tab=>tab.classList.remove('active'));
+    contents.forEach(c=>c.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById(t.dataset.tab).classList.add('active');
+}));
+
+
+function togglePassword(){
+    const p=document.getElementById('password');
+    p.type=(p.type==='password')?'text':'password';
+}
+
+
+function saveSettings(section){
+    const settings=JSON.parse(localStorage.getItem('settings')||'{}');
+    switch(section){
+        case 'profile':
+            settings.username=document.getElementById('username').value;
+            settings.email=document.getElementById('email').value;
+            settings.password=document.getElementById('password').value;
+            break;
+        case 'theme':
+            settings.themeMode=document.getElementById('themeMode').checked;
+            settings.primaryColor=localStorage.getItem('primaryColor')||'#38bdf8';
+            applyTheme();
+            break;
+        case 'notifications':
+            settings.emailNotif=document.getElementById('emailNotif').checked;
+            settings.pushNotif=document.getElementById('pushNotif').checked;
+            settings.talkingNotif=document.getElementById('talkingNotif').checked;
+            break;
+        case 'parking':
+            settings.favSlot=document.getElementById('favSlot').value;
+            settings.autoBook=document.getElementById('autoBook').checked;
+            break;
+        case 'payment':
+            settings.autoPay=document.getElementById('autoPay').checked;
+            settings.currency=document.getElementById('currency').value;
+            break;
+        case 'security':
+            settings.twoFA=document.getElementById('twoFA').checked;
+            settings.loginAlerts=document.getElementById('loginAlerts').checked;
+            break;
+    }
+    localStorage.setItem('settings',JSON.stringify(settings));
+    alert('Settings Saved ✅');
+}
+
+function setColor(color){
+    document.documentElement.style.setProperty('--primary',color);
+    localStorage.setItem('primaryColor',color);
+}
+function applyTheme(){
+    const settings=JSON.parse(localStorage.getItem('settings')||'{}');
+    if(settings.themeMode){ document.body.style.background='#f0f0f0'; document.body.style.color='#000'; } 
+    else{ document.body.style.background='#0f172a'; document.body.style.color='white'; }
+    if(settings.primaryColor) document.documentElement.style.setProperty('--primary',settings.primaryColor);
+}
+applyTheme();
+
+window.onload=function(){
+    const s=JSON.parse(localStorage.getItem('settings')||'{}');
+    if(s.username) document.getElementById('username').value=s.username;
+    if(s.email) document.getElementById('email').value=s.email;
+    if(s.password) document.getElementById('password').value=s.password;
+    if(s.themeMode) document.getElementById('themeMode').checked=s.themeMode;
+    if(s.emailNotif) document.getElementById('emailNotif').checked=s.emailNotif;
+    if(s.pushNotif) document.getElementById('pushNotif').checked=s.pushNotif;
+    if(s.talkingNotif) document.getElementById('talkingNotif').checked=s.talkingNotif;
+    if(s.favSlot) document.getElementById('favSlot').value=s.favSlot;
+    if(s.autoBook) document.getElementById('autoBook').checked=s.autoBook;
+    if(s.autoPay) document.getElementById('autoPay').checked=s.autoPay;
+    if(s.currency) document.getElementById('currency').value=s.currency;
+    if(s.twoFA) document.getElementById('twoFA').checked=s.twoFA;
+    if(s.loginAlerts) document.getElementById('loginAlerts').checked=s.loginAlerts;
+};
+</script>
+
+
+</body>
+
+</html>
+

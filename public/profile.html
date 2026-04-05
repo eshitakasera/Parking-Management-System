@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Profile | ParkEase</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;font-family:sans-serif;}
+body{background: linear-gradient(135deg,#0f172a,#1e293b);color:white;display:flex;height:100vh;transition:0.5s;}
+body.light{background: #f1f5f9;color:black;}
+
+/* SIDEBAR */
+.sidebar{
+    width:220px;
+    background:#020617;
+    padding:20px;
+}
+.sidebar h2{color:#38bdf8;margin-bottom:20px;}
+.sidebar a{
+    display:block;color:#cbd5f5;padding:10px;margin:6px 0;text-decoration:none;border-radius:8px;
+    transition:0.3s;
+}
+.sidebar a:hover{background:#38bdf8;color:black;transform:translateX(5px);}
+.sidebar .active{background:#38bdf8;color:black;}
+
+/* MAIN */
+.main{
+    flex:1;
+    padding:30px;
+    overflow-y:auto;
+}
+
+/* PROFILE CARD */
+.card{
+    background: rgba(255,255,255,0.05);
+    backdrop-filter: blur(15px);
+    padding:25px;
+    width:350px;
+    margin:auto;
+    margin-top:30px;
+    border-radius:15px;
+    box-shadow:0 10px 30px rgba(0,0,0,0.5);
+    text-align:center;
+    transition:0.3s;
+}
+.card:hover{transform:scale(1.02);}
+
+.card h2{color:#38bdf8;margin-bottom:15px;}
+
+/* IMAGE UPLOAD */
+.profile-pic{
+    width:100px;height:100px;
+    border-radius:50%;
+    object-fit:cover;
+    border:3px solid #38bdf8;
+    margin-bottom:15px;
+}
+
+/* INPUTS */
+input{
+    width:100%;
+    padding:10px;
+    margin:8px 0;
+    border:none;
+    border-radius:8px;
+    background:#1e293b;
+    color:white;
+}
+input:focus{outline:none;box-shadow:0 0 5px #38bdf8;}
+
+/* BUTTONS */
+button{
+    width:100%;
+    padding:12px;
+    margin-top:10px;
+    border:none;
+    border-radius:10px;
+    background:linear-gradient(45deg,#38bdf8,#0ea5e9);
+    font-weight:bold;
+    cursor:pointer;
+    transition:0.3s;
+}
+button:hover{transform:scale(1.05);}
+
+/* CHATBOT */
+#chatBtn{
+    position:fixed;
+    bottom:20px;
+    right:20px;
+    background:#38bdf8;padding:15px;border-radius:50%;cursor:pointer;
+    box-shadow:0 5px 15px rgba(0,0,0,0.5);
+}
+#chatBox{
+    position:fixed;
+    bottom:80px;
+    right:20px;
+    width:300px;height:400px;
+    background:#1e293b;
+    border-radius:10px;
+    display:none;
+    flex-direction:column;
+}
+#chatHeader{background:#38bdf8;padding:10px;font-weight:bold;border-radius:10px 10px 0 0;}
+#msgs{flex:1;overflow:auto;padding:10px;font-size:14px;}
+#chatInput{padding:10px;border:none;outline:none;border-radius:0 0 10px 10px;}
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+
+<body class='with-sidebar'>
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+
+<!-- SIDEBAR -->
+<!-- MAIN -->
+<div class="main">
+
+<div class="card">
+<h2>👤 My Profile</h2>
+<img src="assets/images/user.png" alt="Profile Picture" class="profile-pic" id="profilePic">
+
+<input type="file" id="uploadPic" accept="image/*" onchange="previewPic(event)">
+<input id="name" placeholder="Full Name" value="Eshita">
+<input id="vehicle" placeholder="Vehicle Number" value="TN-01-1234">
+<input id="email" placeholder="Email" value="eshita@example.com">
+<input id="phone" placeholder="Phone" value="+91-9876543210">
+
+<button onclick="save()">💾 Save Changes</button>
+</div>
+
+</div>
+
+<!-- CHATBOT -->
+<div id="chatBtn" onclick="toggleChat()">💬</div>
+<div id="chatBox">
+<div id="chatHeader">🤖 Assistant</div>
+<div id="msgs"></div>
+<input id="chatInput" placeholder="Ask something..." onkeypress="chat(event)">
+</div>
+
+<script>
+/* THEME */
+function toggleTheme(){document.body.classList.toggle("light");}
+
+/* SAVE PROFILE */
+function save(){
+    // Capture user name
+    let enteredName = document.getElementById("name").value.trim();
+    if(enteredName) localStorage.setItem("parkease_user_name", enteredName);
+    
+    // Capture profile picture source (will be base64 if user uploaded)
+    let picElement = document.getElementById("profilePic");
+    if(picElement && picElement.src) {
+        localStorage.setItem("parkease_profile_pic", picElement.src);
+    }
+    
+    alert("✅ Profile Customizations Saved Securely!");
+}
+
+/* ON LOAD SECURE RETRIEVAL */
+window.addEventListener("DOMContentLoaded", () => {
+    let savedName = localStorage.getItem("parkease_user_name");
+    let savedPic = localStorage.getItem("parkease_profile_pic");
+    if(savedName) document.getElementById("name").value = savedName;
+    if(savedPic) document.getElementById("profilePic").src = savedPic;
+});
+
+/* PROFILE PIC PREVIEW */
+function previewPic(event){
+let reader=new FileReader();
+reader.onload=function(){profilePic.src=reader.result;}
+reader.readAsDataURL(event.target.files[0]);
+}
+
+/* CHATBOT */
+function toggleChat(){
+chatBox.style.display = chatBox.style.display==="flex"?"none":"flex";
+}
+function chat(e){
+if(e.key==="Enter"){
+let msg=chatInput.value.toLowerCase();
+msgs.innerHTML+="<div>🧑 "+chatInput.value+"</div>";
+
+let reply="";
+if(msg.includes("profile")) reply="You can edit your profile and save changes ✅";
+else if(msg.includes("vehicle")) reply="Update your vehicle number here 🚗";
+else if(msg.includes("email")) reply="Email will be used for notifications 📧";
+else if(msg.includes("help")) reply="I am here to help 😊";
+else reply="Try asking about profile, vehicle, or help";
+
+setTimeout(()=>{msgs.innerHTML+="<div>🤖 "+reply+"</div>";},500);
+chatInput.value="";
+msgs.scrollTop = msgs.scrollHeight;
+}
+}
+</script>
+
+</body>
+</html>

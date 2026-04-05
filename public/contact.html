@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Contact Us - Smart Parking</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+    --bg-color: #0f172a;
+    --card-color: rgba(30,41,59,0.9);
+    --text-color: #fff;
+    --accent-color: #38bdf8;
+}
+
+/* Global */
+body {
+    background: var(--bg-color);
+    color: var(--text-color);
+    font-family: 'Inter', sans-serif;
+    margin: 0;
+    transition: all 0.3s ease;
+}
+
+/* Top Header */
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 20px;
+    background: var(--card-color);
+    box-shadow: 0 5px 15px rgba(0,0,0,0.4);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    border-bottom-left-radius: 20px;
+    border-bottom-right-radius: 20px;
+}
+
+header .logo {
+    font-weight: 700;
+    font-size: 1.4em;
+    color: var(--accent-color);
+    cursor: pointer;
+}
+
+header nav a {
+    color: var(--text-color);
+    text-decoration: none;
+    margin: 0 10px;
+    font-weight: 500;
+    transition: color 0.2s;
+}
+
+header nav a:hover {
+    color: var(--accent-color);
+}
+
+header .top-right {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+header .greeting {
+    font-weight: 500;
+}
+
+header .clock {
+    font-weight: 500;
+}
+
+/* Contact Card */
+.card {
+    background: var(--card-color);
+    padding: 30px;
+    border-radius: 20px;
+    width: 380px;
+    margin: 30px auto;
+    box-shadow: 0 20px 40px rgba(0,0,0,0.5);
+    text-align: center;
+}
+
+h2 {
+    color: var(--accent-color);
+    margin-bottom: 20px;
+}
+
+input, textarea {
+    width: 100%;
+    padding: 12px;
+    margin: 8px 0;
+    border-radius: 10px;
+    border: none;
+    outline: none;
+    font-size: 1em;
+    background: rgba(255,255,255,0.1);
+    color: var(--text-color);
+}
+
+textarea { resize: none; }
+
+button {
+    width: 100%;
+    padding: 12px;
+    margin-top: 12px;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-weight: 600;
+    transition: all 0.3s ease;
+}
+
+#sendBtn {
+    background: linear-gradient(45deg, var(--accent-color), #0ea5e9);
+    color: #000;
+}
+
+#sendBtn:hover { transform: scale(1.05); }
+
+#voiceBtn {
+    background: #10b981;
+    color: white;
+    margin-bottom: 10px;
+}
+
+#voiceBtn:hover { background: #059669; transform: scale(1.05); }
+
+#darkModeToggle {
+    padding: 10px;
+    border-radius: 12px;
+    background: #ef4444;
+    color: white;
+    border: none;
+    cursor: pointer;
+}
+
+#darkModeToggle:hover { background: #dc2626; transform: scale(1.05); }
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+<body class='with-sidebar'>
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+
+<!-- Top Header -->
+<header>
+    <div class="logo" onclick="location.href='dashboard.html'">ParkEase</div>
+    <nav>
+        <a href="dashboard.html">Home</a>
+        <a href="settings.html">Settings</a>
+        <a href="help.html">Help</a>
+        <a href="contact.html">Contact</a>
+    </nav>
+    <div class="top-right">
+        <div class="greeting" id="greeting">Hello!</div>
+        <div class="clock" id="clock">00:00:00</div>
+        <button id="darkModeToggle">Toggle Mode</button>
+    </div>
+</header>
+
+<!-- Contact Card -->
+<div class="card">
+    <h2>📩 Contact Us</h2>
+    <input type="text" id="name" placeholder="Your Name" required>
+    <input type="email" id="email" placeholder="Your Email" required>
+    <textarea id="message" rows="4" placeholder="Your Message"></textarea>
+    <button id="voiceBtn">🎤 Speak Message</button>
+    <button id="sendBtn">Send Message</button>
+</div>
+
+<script>
+// Live Clock
+function updateClock() {
+    const now = new Date();
+    document.getElementById('clock').textContent = now.toLocaleTimeString();
+}
+setInterval(updateClock, 1000);
+updateClock();
+
+// Greeting
+function updateGreeting() {
+    const hours = new Date().getHours();
+    let greet = "Hello!";
+    if (hours < 12) greet = "Good Morning!";
+    else if (hours < 18) greet = "Good Afternoon!";
+    else greet = "Good Evening!";
+    document.getElementById('greeting').textContent = greet;
+}
+updateGreeting();
+
+// Voice Input
+function voiceInput() {
+    if (!('webkitSpeechRecognition' in window)) {
+        alert('Voice input not supported in this browser.');
+        return;
+    }
+
+    const recognition = new webkitSpeechRecognition();
+    recognition.lang = 'en-US';
+    recognition.interimResults = true;
+    recognition.continuous = false;
+    recognition.start();
+    document.getElementById('voiceBtn').textContent = "🎙 Listening...";
+
+    recognition.onresult = (event) => {
+        let transcript = Array.from(event.results)
+            .map(r => r[0].transcript)
+            .join('');
+        document.getElementById('message').value = transcript;
+    };
+
+    recognition.onerror = (event) => { alert('Error: ' + event.error); };
+    recognition.onend = () => { document.getElementById('voiceBtn').textContent = "🎤 Speak Message"; };
+}
+document.getElementById('voiceBtn').addEventListener('click', voiceInput);
+
+// Send Message
+document.getElementById('sendBtn').addEventListener('click', () => {
+    const name = document.getElementById('name').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const message = document.getElementById('message').value.trim();
+
+    if (!name || !email || !message) { alert("Please fill all fields!"); return; }
+
+    alert("Message Sent ✅");
+    if ('speechSynthesis' in window) {
+        const utter = new SpeechSynthesisUtterance("Your message has been sent. Thank you!");
+        window.speechSynthesis.speak(utter);
+    }
+
+    document.getElementById('name').value = "";
+    document.getElementById('email').value = "";
+    document.getElementById('message').value = "";
+});
+
+// Dark/Light Mode
+document.getElementById('darkModeToggle').addEventListener('click', () => {
+    const root = document.documentElement;
+    if (root.style.getPropertyValue('--bg-color') === '#ffffff') {
+        root.style.setProperty('--bg-color', '#0f172a');
+        root.style.setProperty('--card-color', 'rgba(30,41,59,0.9)');
+        root.style.setProperty('--text-color', '#fff');
+    } else {
+        root.style.setProperty('--bg-color', '#ffffff');
+        root.style.setProperty('--card-color', 'rgba(200,200,200,0.9)');
+        root.style.setProperty('--text-color', '#000');
+    }
+});
+</script>
+</body>
+</html>

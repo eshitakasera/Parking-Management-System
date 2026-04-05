@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ParkEase - Premium Car Wash</title>
+<link rel="stylesheet" href="global.css">
+<style>
+body { display: flex; }
+
+.main {
+    flex: 1; padding: 30px;
+    display: flex; flex-direction: column; align-items: center;
+}
+
+.wash-container {
+    max-width: 800px;
+    width: 100%;
+}
+
+.header-banner {
+    background: linear-gradient(135deg, rgba(14, 165, 233, 0.2), rgba(56, 189, 248, 0.05));
+    border: 1px solid var(--glass-border);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    padding: 30px;
+    text-align: center;
+    margin-bottom: 30px;
+    box-shadow: var(--glass-shadow);
+}
+.header-banner h1 {
+    color: #38bdf8;
+    margin-bottom: 10px;
+    font-size: 2.5em;
+}
+.header-banner p {
+    color: #cbd5e1;
+    font-size: 1.1em;
+}
+
+.packages {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 20px;
+    margin-bottom: 30px;
+}
+
+.package-card {
+    text-align: center;
+    padding: 25px;
+    border-radius: 15px;
+    transition: 0.3s;
+    cursor: pointer;
+    position: relative;
+    overflow: hidden;
+}
+
+.package-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 10px 25px rgba(14, 165, 233, 0.2);
+    border-color: #38bdf8;
+}
+
+.package-card h3 { color: white; margin-bottom: 10px; font-size: 1.5em; }
+.package-card .price { color: #facc15; font-size: 2em; font-weight: bold; margin-bottom: 15px; }
+.package-card ul {
+    list-style: none; padding: 0; color: #cbd5e1;
+    font-size: 0.95em; text-align: left;
+    margin-bottom: 20px;
+}
+.package-card ul li { margin-bottom: 8px; }
+.package-card ul li::before { content: "✓ "; color: #22c55e; font-weight: bold; }
+
+.package-card button {
+    background: #0ea5e9;
+    color: white;
+    border: none;
+    padding: 12px 20px;
+    border-radius: 8px;
+    font-size: 1.1em;
+    font-weight: bold;
+    cursor: pointer;
+    width: 100%;
+    transition: 0.3s;
+}
+.package-card button:hover {
+    background: #38bdf8;
+    color: black;
+}
+
+.premium-bg {
+    background: linear-gradient(135deg, rgba(234, 179, 8, 0.1), rgba(0,0,0,0.5));
+    border-color: rgba(234, 179, 8, 0.3);
+}
+
+.status-panel {
+    display: none;
+    background: rgba(15, 23, 42, 0.8);
+    border: 1px solid #334155;
+    border-radius: 15px;
+    padding: 30px;
+    text-align: center;
+    margin-top: 30px;
+    animation: fadeIn 0.5s ease-in-out;
+}
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+.progress-bar {
+    width: 100%;
+    height: 20px;
+    background: #1e293b;
+    border-radius: 10px;
+    overflow: hidden;
+    margin: 20px 0;
+}
+.progress-fill {
+    height: 100%;
+    width: 0%;
+    background: #38bdf8;
+    transition: width 0.5s linear;
+}
+
+</style>
+</head>
+<body class="with-sidebar">
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html" class="active">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+<div class="main">
+    <div class="wash-container">
+        <div class="header-banner animate-in">
+            <h1>Premium In-Spot Car Wash 🧽</h1>
+            <p>Save time while you're parked. Our dedicated crew will come to your assigned slot and have your car shining before you return.</p>
+        </div>
+
+        <h2 style="color: white; margin-bottom: 20px; text-align: center;">Select Your Wash Package</h2>
+        <div class="packages animate-in" style="animation-delay: 0.1s;">
+            <!-- Basic Package -->
+            <div class="package-card glass-card">
+                <h3>Exterior Express</h3>
+                <div class="price">₹299</div>
+                <ul>
+                    <li>High-Pressure Rinse</li>
+                    <li>Foam Soap Wash</li>
+                    <li>Microfiber Towel Dry</li>
+                    <li>Wheel Face Cleaning</li>
+                </ul>
+                <button onclick="bookWash('Exterior Express', 299, 15)">Book Express</button>
+            </div>
+
+            <!-- Standard Package -->
+            <div class="package-card glass-card">
+                <h3>Standard Detail</h3>
+                <div class="price">₹499</div>
+                <ul>
+                    <li>Includes Everything in Express</li>
+                    <li>Tire Shine Application</li>
+                    <li>Interior Vacuuming</li>
+                    <li>Window Cleaning (In & Out)</li>
+                </ul>
+                <button onclick="bookWash('Standard Detail', 499, 30)">Book Standard</button>
+            </div>
+
+            <!-- Premium Package -->
+            <div class="package-card glass-card premium-bg">
+                <h3 style="color: #facc15;">Platinum Sparkle ✨</h3>
+                <div class="price">₹899</div>
+                <ul>
+                    <li>Includes Everything in Standard</li>
+                    <li>Premium Wax Coating</li>
+                    <li>Dashboard Polish</li>
+                    <li>Air Freshener Treatment</li>
+                </ul>
+                <button onclick="bookWash('Platinum Sparkle', 899, 45)" style="background: #eab308; color: black;">Book Platinum</button>
+            </div>
+        </div>
+
+        <!-- Live Status Tracking -->
+        <div id="serviceStatus" class="status-panel">
+            <h2 id="statusTitle" style="color: #38bdf8;">Service Initializing...</h2>
+            <p id="statusDesc" style="color: #cbd5e1; margin-top: 10px;">Dispatching our crew to your designated parking slot.</p>
+            
+            <div class="progress-bar">
+                <div id="washProgress" class="progress-fill"></div>
+            </div>
+            
+            <p style="font-weight: bold; color: white;">Estimated Time Remaining: <span id="timeRemaining" style="color: #facc15;">--</span></p>
+        </div>
+    </div>
+</div>
+
+<script>
+    function bookWash(packageName, price, durationMins) {
+        let suggestedSlot = localStorage.getItem("booking_slot") || localStorage.getItem("slot") || "";
+        let activeSlot = prompt("Please enter the slot number where your car is parked (e.g. S12):", suggestedSlot);
+        
+        if(!activeSlot) {
+            alert("Operation cancelled. A valid slot number is required for our crew to find your car.");
+            return;
+        }
+        
+        // Update local storage so the system caches the new slot selection
+        localStorage.setItem("slot", activeSlot);
+
+        if(confirm(`Confirm ${packageName} for ₹${price}?\nCrew will arrive at Slot ${activeSlot}. Fee will be billed natively.`)) {
+            // Hide packages to focus on status
+            document.querySelector(".packages").style.display = "none";
+            
+            // Show status panel
+            let statusPanel = document.getElementById("serviceStatus");
+            statusPanel.style.display = "block";
+            
+            startWashSimulation(packageName, price, durationMins);
+        }
+    }
+
+    function startWashSimulation(packageName, price, durationMins) {
+        let progressElem = document.getElementById("washProgress");
+        let titleElem = document.getElementById("statusTitle");
+        let descElem = document.getElementById("statusDesc");
+        let timeElem = document.getElementById("timeRemaining");
+        
+        let progress = 0;
+        let simDuration = 15; 
+        
+        titleElem.innerText = `🚗 ${packageName} in Progress`;
+        
+        let interval = setInterval(() => {
+            progress += (100 / simDuration);
+            if (progress >= 100) progress = 100;
+            
+            progressElem.style.width = progress + "%";
+            
+            if (progress < 20) {
+                descElem.innerText = "Crew has arrived at your slot and is setting up.";
+                progressElem.style.background = "#38bdf8";
+            } else if (progress < 50) {
+                descElem.innerText = "Soaping and high-pressure washing in progress...";
+            } else if (progress < 80) {
+                descElem.innerText = "Detailing and drying exterior/interior...";
+                progressElem.style.background = "#eab308";
+            } else {
+                descElem.innerText = "Final quality check by supervisor...";
+                progressElem.style.background = "#22c55e";
+            }
+
+            let timeleft = Math.ceil((100 - progress) / (100 / simDuration));
+            timeElem.innerText = (timeleft > 0 ? timeleft + " seconds (simulated)" : "Done");
+
+            if (progress >= 100) {
+                clearInterval(interval);
+                titleElem.innerText = "✨ Service Complete!";
+                titleElem.style.color = "#22c55e";
+                descElem.innerText = "Your car is spotless. Have a great drive!";
+                timeElem.innerText = "Ready!";
+                
+                // Add revenue to reports (localStorage)
+                let cwRev = parseInt(localStorage.getItem("carWashRevenue") || "0");
+                localStorage.setItem("carWashRevenue", cwRev + price);
+                
+                setTimeout(() => {
+                    let resetBtn = document.createElement("button");
+                    resetBtn.innerText = "Book Another Service";
+                    resetBtn.style.cssText = "margin-top: 15px; background: #38bdf8; color: black; padding: 10px 20px; border:none; border-radius: 8px; cursor: pointer; font-weight: bold;";
+                    resetBtn.onclick = () => location.reload();
+                    document.getElementById("serviceStatus").appendChild(resetBtn);
+                }, 1000);
+            }
+        }, 1000);
+    }
+</script>
+
+</body>
+</html>

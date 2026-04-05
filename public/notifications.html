@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Proactive Talking Notifications</title>
+<style>
+body {
+  font-family: sans-serif;
+  margin:0;
+  background: linear-gradient(120deg, #0f172a, #1e293b);
+  color:white;
+  overflow-x: hidden;
+}
+h1 {
+  text-align:center;
+  margin:20px;
+  font-size:2em;
+  text-shadow: 2px 2px #111;
+}
+
+/* Dashboard panel */
+#dashboard {
+  width: 90%;
+  max-width: 800px;
+  margin: 20px auto;
+  padding: 20px;
+  background: #111827;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.5);
+}
+#dashboard h2 {
+  text-align: center;
+  margin-bottom: 15px;
+}
+.upcoming-list {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.upcoming-item {
+  background: #1e293b;
+  padding: 12px 16px;
+  border-left: 5px solid #38bdf8;
+  border-radius: 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  animation: fadeIn 0.7s;
+}
+.upcoming-item span { font-weight:bold; }
+.upcoming-item .time { color:#cbd5e1; font-size:14px; }
+
+/* Notifications container */
+.notification-container {
+  position: fixed;
+  top:20px;
+  right:20px;
+  width:320px;
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  z-index:9999;
+  pointer-events:none;
+}
+.notification {
+  background:#1e293b;
+  border-left:5px solid #38bdf8;
+  border-radius:8px;
+  padding:12px 16px;
+  box-shadow:0 4px 12px rgba(0,0,0,0.5);
+  display:flex;
+  flex-direction:column;
+  pointer-events:auto;
+  opacity:0;
+  transform:translateX(100%);
+  animation:slideIn 0.5s forwards;
+  position:relative;
+}
+.notification.success { border-left-color:#16a34a; }
+.notification.info { border-left-color:#3b82f6; }
+.notification.warning { border-left-color:#facc15; }
+.notification.error { border-left-color:#dc2626; }
+.notification .header { font-weight:bold; display:flex; justify-content:space-between; align-items:center; }
+.notification .message { margin-top:5px; font-size:14px; }
+.notification .time { font-size:12px; color:#cbd5e1; margin-top:5px; }
+.notification button { background:transparent; border:none; color:white; font-size:16px; cursor:pointer; }
+.notification .progress { height:4px; background:#38bdf8; border-radius:2px; margin-top:8px; animation:progressBar linear forwards; }
+
+@keyframes slideIn { to { opacity:1; transform:translateX(0); } }
+@keyframes slideOut { to { opacity:0; transform:translateX(120%); height:0; margin:0; padding:0; } }
+@keyframes progressBar { from{width:100%;} to{width:0%;} }
+@keyframes fadeIn { from {opacity:0; transform:translateY(-10px);} to {opacity:1; transform:translateY(0);} }
+</style>
+    <link rel="stylesheet" href="global.css">
+</head>
+<body class='with-sidebar'>
+
+<!-- SLEEK SIDEBAR INJECTED -->
+<div class="sleek-sidebar">
+<h2>🚗 ParkEase</h2>
+<a href="dashboard.html">🏠 Dashboard</a>
+<a href="parking.html">🅿 Parking</a>
+<a href="booking.html">📖 Bookings</a>
+<a href="payment.html">💳 Payments</a>
+<hr>
+<a href="gate-monitor.html">⏱ Gate Monitor</a>
+<a href="car-wash.html">🧽 Car Wash</a>
+<hr>
+<a href="profile.html">👤 Profile</a>
+<a href="notifications.html">🔔 Notifications</a>
+<a href="analytics.html">📊 Reports</a>
+<a href="live-map.html">📍 Nearby Parking</a>
+<hr>
+<a href="settings.html">⚙ Settings</a>
+<a href="help.html">❓ Help</a>
+<a href="contact.html">📞 Contact</a>
+<hr>
+<a href="emergency.html">🚨 Emergency</a>
+<a href="login.html">🚪 Logout</a>
+</div>
+
+
+<h1>📣 Proactive Talking Notifications</h1>
+
+<div id="dashboard">
+  <h2>Upcoming Notifications</h2>
+  <div class="upcoming-list" id="upcomingList"></div>
+</div>
+
+<div class="notification-container" id="notificationContainer"></div>
+
+<script>
+// Fetch actual bookings to build notifications
+const upcomingList = document.getElementById("upcomingList");
+
+async function loadNotifications() {
+    try {
+        const res = await fetch("/api/bookings");
+        const bookings = await res.json();
+        
+        let scheduledNotifications = [];
+        
+        if (bookings && bookings.length > 0) {
+            // Create notifications based on the user's latest bookings
+            bookings.slice(0, 3).forEach((b, i) => { // Top 3 recent bookings
+                let timeOffset = (i * 2 + 1) * 3500;
+                
+                // 1. Booking Notification
+                scheduledNotifications.push({
+                    title: `Booking Confirmed: ${b.slotNumber}`,
+                    message: `Vehicle ${b.vehicleNumber} booked for ₹${b.amount}.`,
+                    type: "info",
+                    time: timeOffset
+                });
+                
+                // 2. Payment Notification
+                if (b.paymentStatus === "completed") {
+                    scheduledNotifications.push({
+                        title: `Payment Done: ${b.slotNumber}`,
+                        message: `Payment of ₹${b.amount} was successful.`,
+                        type: "success",
+                        time: timeOffset + 2000
+                    });
+                } else {
+                    scheduledNotifications.push({
+                        title: `Payment Pending: ${b.slotNumber}`,
+                        message: `Booking done but payment pending for ${b.vehicleNumber}.`,
+                        type: "warning",
+                        time: timeOffset + 2000
+                    });
+                }
+            });
+        } else {
+            scheduledNotifications = [
+                {title: "No Recent Bookings", message: "You don't have any recent bookings.", type: "info", time: 2000}
+            ];
+        }
+
+        // Add upcoming notifications to dashboard
+        scheduledNotifications.forEach(n => {
+            const div = document.createElement("div");
+            div.className = "upcoming-item";
+            div.innerHTML = `<span>${getIcon(n.type)} ${n.title}</span> <span class="time">${(n.time/1000).toFixed(1)}s</span>`;
+            upcomingList.appendChild(div);
+        });
+
+        // Schedule notifications
+        scheduledNotifications.forEach((n, i)=>{
+            setTimeout(()=>{
+                addNotification(n);
+                // Remove from dashboard
+                if (upcomingList.children.length > 0) {
+                    upcomingList.children[0].remove();
+                }
+            }, n.time);
+        });
+
+    } catch (err) {
+        console.error("Failed to load bookings", err);
+        const errorNotification = {
+            title: "Connection Error", 
+            message: "Failed to connect to server. Please ensure the backend server was restarted (+ refresh).", 
+            type: "error", 
+            time: 2000
+        };
+        addNotification(errorNotification);
+        
+        const div = document.createElement("div");
+        div.className = "upcoming-item";
+        div.innerHTML = `<span>${getIcon(errorNotification.type)} ${errorNotification.title}</span> <span class="time">2.0s</span>`;
+        upcomingList.appendChild(div);
+    }
+}
+
+// Notification sound
+const sound = new Audio('https://actions.google.com/sounds/v1/alarms/beep_short.ogg');
+
+// Functions
+function addNotification({title,message,type="info",duration=5000}){
+  const container = document.getElementById("notificationContainer");
+  let div = document.createElement("div");
+  div.className=`notification ${type}`;
+  div.innerHTML=`<div class="header">${getIcon(type)} ${title} <button>&times;</button></div>
+                 <div class="message">${message}</div>
+                 <div class="time">${getTimeString()}</div>
+                 <div class="progress" style="animation-duration:${duration}ms;"></div>`;
+  container.prepend(div);
+  sound.play();
+  speakNotification(`${title}: ${message}`);
+  div.querySelector("button").onclick=()=>removeNotification(div);
+  setTimeout(()=>removeNotification(div),duration);
+}
+function removeNotification(el){ el.style.animation="slideOut 0.5s forwards"; setTimeout(()=>el.remove(),500); }
+function getTimeString(){ const now=new Date(); return now.getHours().toString().padStart(2,'0')+":"+now.getMinutes().toString().padStart(2,'0')+":"+now.getSeconds().toString().padStart(2,'0'); }
+function getIcon(type){ switch(type){ case "success":return"✅"; case "info":return"ℹ️"; case "warning":return"⚠️"; case "error":return"❌"; default:return"🔔"; } }
+function speakNotification(text){
+  if('speechSynthesis' in window){
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.rate=1; utter.pitch=1;
+    window.speechSynthesis.speak(utter);
+  }
+}
+
+loadNotifications();
+</script>
+
+
+</body>
+
+</html>
